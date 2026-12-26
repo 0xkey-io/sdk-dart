@@ -4968,7 +4968,7 @@ class v1CreateOauthProvidersResultV2 {
 }
 
 class v1CreateOidcProviderIntent {
-  /// Human-readable name to identify this Identity Provider (e.g. "Zapry IdP").
+  /// Human-readable name to identify this Identity Provider (e.g. "Example IdP").
   final String providerName;
 
   /// OIDC issuer URL — must exactly match the 'iss' claim of tokens from this IdP (e.g. https://auth.customer.com).
@@ -31138,7 +31138,7 @@ class TCreateOidcProviderBody {
   final String? timestampMs;
   final String? organizationId;
 
-  /// Human-readable name to identify this Identity Provider (e.g. "Zapry IdP").
+  /// Human-readable name to identify this Identity Provider (e.g. "Example IdP").
   final String providerName;
 
   /// OIDC issuer URL — must exactly match the 'iss' claim of tokens from this IdP (e.g. https://auth.customer.com).
