@@ -74,8 +74,6 @@ class v1SignupUsageV2 {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (email != null) json['email'] = email;
-    if (phoneNumber != null) json['phoneNumber'] = phoneNumber;
     if (apiKeys != null) {
       json['apiKeys'] = apiKeys!.map((e) => e.toJson()).toList();
     }
@@ -85,20 +83,26 @@ class v1SignupUsageV2 {
     if (oauthProviders != null) {
       json['oauthProviders'] = oauthProviders!.map((e) => e.toJson()).toList();
     }
+    if (email != null) json['email'] = email;
+    if (phoneNumber != null) json['phoneNumber'] = phoneNumber;
     return json;
   }
 }
 
+/// The message a client signs to use a verification token.
+///
+/// The service reads the signup fields under `signup`. The key order is that of
+/// the JavaScript SDK, so that both sign the same bytes.
 class v1TokenUsage {
   final v1UsageType type;
   final String tokenId;
-  final v1SignupUsageV2? signupV2;
+  final v1SignupUsageV2? signup;
   final v1LoginUsage? login;
 
   const v1TokenUsage({
     required this.type,
     required this.tokenId,
-    this.signupV2,
+    this.signup,
     this.login,
   });
 
@@ -106,9 +110,9 @@ class v1TokenUsage {
     return v1TokenUsage(
       type: v1UsageTypeFromJson(json['type']),
       tokenId: json['tokenId'] as String,
-      signupV2: json['signupV2'] == null
+      signup: json['signup'] == null
           ? null
-          : v1SignupUsageV2.fromJson(json['signupV2'] as Map<String, dynamic>),
+          : v1SignupUsageV2.fromJson(json['signup'] as Map<String, dynamic>),
       login: json['login'] == null
           ? null
           : v1LoginUsage.fromJson(json['login'] as Map<String, dynamic>),
@@ -116,12 +120,11 @@ class v1TokenUsage {
   }
 
   Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{
-      'type': v1UsageTypeToJson(type),
+    return {
+      if (signup != null) 'signup': signup!.toJson(),
+      if (login != null) 'login': login!.toJson(),
       'tokenId': tokenId,
+      'type': v1UsageTypeToJson(type),
     };
-    if (signupV2 != null) json['signupV2'] = signupV2!.toJson();
-    if (login != null) json['login'] = login!.toJson();
-    return json;
   }
 }

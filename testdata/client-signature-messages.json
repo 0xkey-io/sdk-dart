@@ -1,0 +1,76 @@
+{
+  "source": "@0xkey-io/core 0.3.1: buildSignUpBody, getClientSignatureMessageForSignup and getClientSignatureMessageForLogin, run unmodified",
+  "verificationToken": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb250YWN0IjoidXNlckBleGFtcGxlLmNvbSIsImV4cCI6NDEwMjQ0NDgwMCwiaWQiOiJ0b2tlbi0xIiwicHVibGljX2tleSI6IjAyYTQ3YjFkNDRhYjNjN2M1YmQzZTFkM2M1ZThiNGI5ZDBmMWU3YTgzYTJiZGQxZjBjNDVlNmExZjVmMmE5YzFiMiIsInZlcmlmaWNhdGlvbl90eXBlIjoiT1RQX1RZUEVfRU1BSUwiLCJvcmdhbml6YXRpb25faWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQ.sig",
+  "publicKey": "02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2",
+  "login": "{\"login\":{\"publicKey\":\"02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2\"},\"tokenId\":\"token-1\",\"type\":\"USAGE_TYPE_LOGIN\"}",
+  "signup": [
+    {
+      "name": "email only",
+      "params": {
+        "userEmail": "user@example.com"
+      },
+      "message": "{\"signup\":{\"apiKeys\":[],\"authenticators\":[],\"oauthProviders\":[],\"email\":\"user@example.com\"},\"tokenId\":\"token-1\",\"type\":\"USAGE_TYPE_SIGNUP\"}"
+    },
+    {
+      "name": "two passkeys and an email",
+      "params": {
+        "userEmail": "user@example.com",
+        "authenticators": [
+          {
+            "authenticatorName": "Phone",
+            "challenge": "Y2hhbGxlbmdlLTE",
+            "attestation": {
+              "credentialId": "Y3JlZGVudGlhbC01",
+              "clientDataJson": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIn0",
+              "attestationObject": "o2NmbXRkbm9uZQ",
+              "transports": [
+                "AUTHENTICATOR_TRANSPORT_INTERNAL",
+                "AUTHENTICATOR_TRANSPORT_HYBRID"
+              ]
+            }
+          },
+          {
+            "authenticatorName": "Clé \"USB\" 🔑/2",
+            "challenge": "Y2hhbGxlbmdlLTI",
+            "attestation": {
+              "credentialId": "Y3JlZGVudGlhbC02",
+              "clientDataJson": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIn0",
+              "attestationObject": "o2NmbXRkbm9uZQ",
+              "transports": [
+                "AUTHENTICATOR_TRANSPORT_USB",
+                "AUTHENTICATOR_TRANSPORT_NFC"
+              ]
+            }
+          }
+        ]
+      },
+      "message": "{\"signup\":{\"apiKeys\":[],\"authenticators\":[{\"authenticatorName\":\"Phone\",\"challenge\":\"Y2hhbGxlbmdlLTE\",\"attestation\":{\"credentialId\":\"Y3JlZGVudGlhbC01\",\"clientDataJson\":\"eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIn0\",\"attestationObject\":\"o2NmbXRkbm9uZQ\",\"transports\":[\"AUTHENTICATOR_TRANSPORT_INTERNAL\",\"AUTHENTICATOR_TRANSPORT_HYBRID\"]}},{\"authenticatorName\":\"Clé \\\"USB\\\" 🔑/2\",\"challenge\":\"Y2hhbGxlbmdlLTI\",\"attestation\":{\"credentialId\":\"Y3JlZGVudGlhbC02\",\"clientDataJson\":\"eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIn0\",\"attestationObject\":\"o2NmbXRkbm9uZQ\",\"transports\":[\"AUTHENTICATOR_TRANSPORT_USB\",\"AUTHENTICATOR_TRANSPORT_NFC\"]}}],\"oauthProviders\":[],\"email\":\"user@example.com\"},\"tokenId\":\"token-1\",\"type\":\"USAGE_TYPE_SIGNUP\"}"
+    },
+    {
+      "name": "phone, API keys with and without an expiry, OAuth token",
+      "params": {
+        "userPhoneNumber": "+15555550100",
+        "apiKeys": [
+          {
+            "apiKeyName": "key-1",
+            "publicKey": "02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2",
+            "curveType": "API_KEY_CURVE_P256"
+          },
+          {
+            "apiKeyName": "key-2",
+            "publicKey": "02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2",
+            "curveType": "API_KEY_CURVE_P256",
+            "expirationSeconds": "900"
+          }
+        ],
+        "oauthProviders": [
+          {
+            "providerName": "Example",
+            "oidcToken": "a.b.c"
+          }
+        ]
+      },
+      "message": "{\"signup\":{\"apiKeys\":[{\"apiKeyName\":\"key-1\",\"publicKey\":\"02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2\",\"curveType\":\"API_KEY_CURVE_P256\"},{\"apiKeyName\":\"key-2\",\"publicKey\":\"02a47b1d44ab3c7c5bd3e1d3c5e8b4b9d0f1e7a83a2bdd1f0c45e6a1f5f2a9c1b2\",\"curveType\":\"API_KEY_CURVE_P256\",\"expirationSeconds\":\"900\"}],\"authenticators\":[],\"oauthProviders\":[{\"providerName\":\"Example\",\"oidcToken\":\"a.b.c\"}],\"phoneNumber\":\"+15555550100\"},\"tokenId\":\"token-1\",\"type\":\"USAGE_TYPE_SIGNUP\"}"
+    }
+  ]
+}
