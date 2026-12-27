@@ -202,7 +202,7 @@ void main() {
       bundle: fixture['bundle'] as String,
       stampLoginResponse: const HttpResponse(statusCode: 500, body: ''),
     );
-    final keyStore = _FakeKeyStore();
+    final keyStore = _FakeKeyStore()..keys.add('key-of-another-session');
     final provider = OtpAuthProvider(
       auth: AuthRepositoryImpl(() => _client(transport)),
       signer: _FakeSigner(),
@@ -218,7 +218,9 @@ void main() {
       throwsA(isA<AuthException>()),
     );
     expect(transport.requests, isEmpty);
-    expect(keyStore.keys, isEmpty);
+    // A failed code deletes no key: neither that of a session, nor the one the
+    // user needs to try again.
+    expect(keyStore.keys, ['key-of-another-session', _clientPublicKey]);
   });
 
   test('container passes the backend signer override to OTP verification',

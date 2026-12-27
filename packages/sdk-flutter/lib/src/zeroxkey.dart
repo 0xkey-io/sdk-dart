@@ -133,6 +133,7 @@ class ZeroXKeyProvider with ChangeNotifier {
   Future<void> _init() async {
     await _boot();
     await HiveSessionStore.ensureInitialized();
+    await _adoptLegacyKeys();
     await _initializeSessions();
   }
 
@@ -498,25 +499,45 @@ class ZeroXKeyProvider with ChangeNotifier {
     await SecureStorageStamper.deleteKeyPair(publicKey);
   }
 
-  /// Clears any key pairs that are not associated with an active session.
+  /// Deletes the key pairs this SDK stored that belong to no stored session.
+  /// Entries of the app are never touched. Does nothing while a stored session
+  /// cannot be read, since its key would look unused.
   Future<void> deleteUnusedKeyPairs() async {
     final publicKeys = await SecureStorageStamper.listKeyPairs();
     if (publicKeys.isEmpty) return;
 
-    final sessionKeys = await SessionStorageManager.listSessionKeys();
-    final activePublicKeys = <String>{};
+    final used = await _sessionPublicKeys();
+    if (used == null) return;
 
-    for (final key in sessionKeys) {
-      final session = await SessionStorageManager.getSession(key);
-      if (session != null) {
-        activePublicKeys.add(session.publicKey);
+    for (final publicKey in publicKeys) {
+      if (!used.contains(publicKey)) {
+        await SecureStorageStamper.deleteKeyPair(publicKey);
       }
     }
+  }
 
-    for (final pk in publicKeys) {
-      if (!activePublicKeys.contains(pk)) {
-        await SecureStorageStamper.deleteKeyPair(pk);
-      }
+  /// Public keys of all sessions, or `null` if a stored one cannot be read.
+  Future<Set<String>?> _sessionPublicKeys() async {
+    final active = session;
+    final publicKeys = {if (active != null) active.publicKey};
+    for (final key in await SessionStorageManager.listSessionKeys()) {
+      final stored = await SessionStorageManager.getSession(key);
+      if (stored == null) return null;
+      publicKeys.add(stored.publicKey);
+    }
+    return publicKeys;
+  }
+
+  /// See [SecureStorageStamper.adoptLegacyKeys]. A key that cannot be moved now
+  /// still works from where it is, so a failure does not stop the start.
+  Future<void> _adoptLegacyKeys() async {
+    try {
+      final sessions = await getAllSessions();
+      await SecureStorageStamper.adoptLegacyKeys(
+        {for (final s in sessions?.values ?? const <Session>[]) s.publicKey},
+      );
+    } catch (e) {
+      stderr.writeln("ZeroXKeyProvider could not move stored keys: $e");
     }
   }
 }

@@ -41,7 +41,8 @@ extension SessionExtension on ZeroXKeyProvider {
 
   /// Stores a new session in secure storage.
   ///
-  /// Parses the provided session JWT and stores it under the specified session key.
+  /// Parses the provided session JWT and stores it under the specified session key,
+  /// replacing a session stored there before.
   /// Creates a new client instance using the session's organization ID and public key.
   ///
   /// [sessionJwt] The JWT string representing the session to store.
@@ -56,19 +57,16 @@ extension SessionExtension on ZeroXKeyProvider {
 
     // we enforce a session limit
     final existingSessionKeys = await _sessionStore.listSessionKeys();
-    if (existingSessionKeys.length >= MAX_SESSIONS) {
+    if (!existingSessionKeys.contains(sessionKey) &&
+        existingSessionKeys.length >= MAX_SESSIONS) {
       throw Exception(
         'Maximum session limit of $MAX_SESSIONS reached. Please clear an existing session before creating a new one.',
       );
     }
 
-    // we make sure the session key is unique
-    if (existingSessionKeys.contains(sessionKey)) {
-      clearSession(sessionKey: sessionKey);
-      throw Exception(
-        'Session key "$sessionKey" already exists. Please choose a unique session key or clear the existing session.',
-      );
-    }
+    // a session under the same key is replaced; its key pair is deleted below,
+    // once the new session is in place
+    final replaced = await SessionStorageManager.getSession(sessionKey);
 
     // we store and parse the session JWT
     await _sessionStore.storeSessionJwt(sessionJwt, sessionKey: sessionKey);
@@ -77,9 +75,9 @@ extension SessionExtension on ZeroXKeyProvider {
       throw Exception("Failed to store or parse session");
     }
 
-    // we mark the session as active if this is the first session
-    final isFirstSession = existingSessionKeys.isEmpty;
-    if (isFirstSession) {
+    // we mark the session as active if there is no other active session
+    final active = this.session;
+    if (active == null || active.publicKey == replaced?.publicKey) {
       await setActiveSession(sessionKey: sessionKey);
       authState = AuthState
           .authenticated; // We can set authstate here since we have a valid session and it is active
