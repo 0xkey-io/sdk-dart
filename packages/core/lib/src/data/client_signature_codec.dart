@@ -57,7 +57,7 @@ class ClientSignatureCodec {
       oauthProviders: oauthProviders,
     );
     final payload = v1TokenUsage(
-      signupV2: usage,
+      signup: usage,
       tokenId: decoded.id,
       type: v1UsageType.usage_type_signup,
     );
