@@ -49,7 +49,6 @@ extension AuthProxyExtension on ZeroXKeyProvider {
       await storeSession(sessionJwt: res.sessionToken, sessionKey: sessionKey);
       return LoginWithOtpResult(sessionToken: res.sessionToken);
     } catch (error) {
-      await deleteUnusedKeyPairs();
       throw Exception('Failed to login with otp: $error');
     }
   }
@@ -82,7 +81,6 @@ extension AuthProxyExtension on ZeroXKeyProvider {
       await storeSession(sessionJwt: res.sessionToken, sessionKey: sessionKey);
       return SignUpWithOtpResult(sessionToken: res.sessionToken);
     } catch (e) {
-      await deleteUnusedKeyPairs();
       throw Exception('Sign up failed: $e');
     }
   }
@@ -133,7 +131,6 @@ extension AuthProxyExtension on ZeroXKeyProvider {
             res.action?.name == 'signup' ? AuthAction.signup : AuthAction.login,
       );
     } catch (e) {
-      await deleteUnusedKeyPairs();
       throw Exception('OTP authentication failed: $e');
     }
   }

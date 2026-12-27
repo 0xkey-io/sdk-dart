@@ -94,7 +94,14 @@ Used for **private cryptographic material**, such as key pairs for signing.
 | Key                     | Description                                            |
 | ----------------------- | ------------------------------------------------------ |
 | `@zeroxkey/embedded-key` | Embedded key pair used for signing                     |
-| `<publicKey>`           | Stores the private key associated with that public key |
+| `io.0xkey.sdk.key.<publicKey>` | Stores the private key associated with that public key |
+
+The SDK lists and deletes only entries it created. Their names start with `io.0xkey.sdk.key.`, and on iOS and macOS they have their own Keychain service, `io.0xkey.sdk`.
+
+On Android the plugin offers no separate storage, so if your app also uses `flutter_secure_storage`:
+
+- `deleteAll()` on the default storage also deletes the keys of this SDK and signs the user out.
+- Use one setting of `encryptedSharedPreferences` for the default storage. If your app sets it to `true` there, the plugin moves the keys of this SDK where it cannot read them. Give your entries their own `sharedPreferencesName` instead, and pass it on every call.
 
 ---
 
@@ -127,7 +134,7 @@ These properties are automatically updated when you use the SDK functions:
 * `clearAllSessions()`
 * `createApiKeyPair({ String? externalPublicKey, String? externalPrivateKey, bool isCompressed, bool storeOverride })`
 * `deleteApiKeyPair(String publicKey)`
-* `deleteUnusedKeyPairs()`
+* `deleteUnusedKeyPairs()`: deletes keys this SDK stored that belong to no session
 * `ready` — A `Future` that completes when initialization finishes.
 
 #### **User Management**

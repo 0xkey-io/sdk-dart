@@ -1,5 +1,6 @@
 test:
-	dart run melos exec --dir-exists=test -- dart test
+	dart run melos exec --no-flutter --dir-exists=test -- dart test
+	dart run melos exec --flutter --dir-exists=test -- flutter test
 
 .PHONY: fmt
 fmt:

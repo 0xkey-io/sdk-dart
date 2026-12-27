@@ -10,6 +10,9 @@ import 'auth_provider.dart';
 import 'auth_result.dart';
 
 /// OTP auth-proxy orchestration (init → verify → login/signup).
+///
+/// A failed step deletes no key. The verification token is bound to one, so the
+/// user can retry, and the [KeyStore] also holds the keys of other sessions.
 class OtpAuthProvider implements AuthProvider {
   final AuthRepository _auth;
   final Signer _signer;
@@ -78,7 +81,6 @@ class OtpAuthProvider implements AuthProvider {
         publicKey: resolvedPublicKey,
       );
     } catch (e) {
-      await _deleteUnusedKeys();
       if (e is ZeroXKeyException) rethrow;
       throw AuthException('OTP verification failed: $e');
     }
@@ -121,7 +123,6 @@ class OtpAuthProvider implements AuthProvider {
       }
       return AuthResult(sessionToken: res.session, action: AuthAction.login);
     } catch (e) {
-      await _deleteUnusedKeys();
       if (e is ZeroXKeyException) rethrow;
       throw AuthException('Failed to login with OTP: $e');
     }
@@ -224,16 +225,8 @@ class OtpAuthProvider implements AuthProvider {
         invalidateExisting: invalidateExisting,
       );
     } catch (e) {
-      await _deleteUnusedKeys();
       if (e is ZeroXKeyException) rethrow;
       throw AuthException('Sign up failed: $e');
-    }
-  }
-
-  Future<void> _deleteUnusedKeys() async {
-    final keys = await _keyStore.listKeyPairs();
-    for (final key in keys) {
-      await _keyStore.deleteKeyPair(key);
     }
   }
 }
